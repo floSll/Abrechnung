@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ZeitPro">
+<meta name="theme-color" content="#1D9E75">
+<title>ZeitPro</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --green:#1D9E75;--green-dark:#0F6E56;--green-light:#E1F5EE;
+  --text:#1a1a1a;--text2:#6b7280;--text3:#9ca3af;
+  --bg:#f5f5f0;--card:#ffffff;--border:#e5e5e0;
+  --danger:#E24B4A;--danger-bg:#FCEBEB;
+  --amber:#BA7517;--amber-bg:#FAEEDA;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+  --radius:12px;--radius-sm:8px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){
+  :root{--text:#f0f0ee;--text2:#9ca3af;--text3:#6b7280;--bg:#0f0f0e;--card:#1c1c1a;--border:#2a2a28;--green-light:#04342C;}
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100dvh;display:flex;flex-direction:column}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-logo{font-size:18px;font-weight:700;color:var(--green)}
+.scroll-content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(80px + var(--safe-bottom))}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;padding-bottom:var(--safe-bottom);z-index:50}
+.nav-tab{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px 6px;cursor:pointer;gap:3px;border:none;background:none;color:var(--text2);font-size:10px;font-family:inherit}
+.nav-tab.active{color:var(--green)}
+.nav-tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.page{display:none;padding:16px}
+.page.active{display:block}
+.card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px;border:1px solid var(--border)}
+.card-title{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.metric{background:var(--card);border-radius:var(--radius);padding:12px;border:1px solid var(--border)}
+.metric-label{font-size:11px;color:var(--text2);margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:600}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.timer-display{font-size:52px;font-weight:200;text-align:center;padding:20px 0 6px;letter-spacing:3px;font-variant-numeric:tabular-nums;color:var(--green)}
+.timer-sub{text-align:center;font-size:13px;color:var(--text3);margin-bottom:16px;min-height:20px}
+.timer-btns{display:flex;justify-content:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.btn{padding:10px 20px;border-radius:99px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit;transition:all .15s}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-primary:active{background:var(--green-dark)}
+.btn-full{width:100%;justify-content:center;border-radius:var(--radius-sm)}
+.del-btn{padding:4px 12px;border-radius:99px;border:1px solid var(--danger);background:none;color:var(--danger);font-size:12px;cursor:pointer;font-weight:500;font-family:inherit}
+.del-btn:active{background:var(--danger-bg)}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 12px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-size:15px;font-family:inherit;-webkit-appearance:none;appearance:none}
+.form-group textarea{height:70px;resize:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--green)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.list-item{padding:12px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px}
+.list-item:last-child{border-bottom:none}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.badge-green{background:var(--green-light);color:var(--green-dark)}
+.badge-amber{background:var(--amber-bg);color:var(--amber)}
+.badge-blue{background:var(--blue-bg);color:var(--blue)}
+.badge-red{background:var(--danger-bg);color:var(--danger)}
+.progress{height:5px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;background:var(--green);border-radius:99px}
+.pulse{display:inline-block;width:8px;height:8px;background:var(--green);border-radius:50%;animation:pu 1.2s infinite}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.2}}
+.pause-dot{display:inline-block;width:8px;height:8px;background:var(--amber);border-radius:50%}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:flex-end}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border-radius:var(--radius) var(--radius) 0 0;padding:20px;width:100%;max-height:92dvh;overflow-y:auto;padding-bottom:calc(20px + var(--safe-bottom));animation:su .22s ease}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 16px}
+.modal-title{font-size:17px;font-weight:600;margin-bottom:16px}
+.modal-actions{display:flex;gap:10px;margin-top:16px}
+.modal-actions .btn{flex:1}
+.fab{position:fixed;right:16px;bottom:calc(76px + var(--safe-bottom));width:52px;height:52px;border-radius:50%;background:var(--green);color:#fff;border:none;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(29,158,117,.4);z-index:40;transition:all .15s}
+.fab:active{transform:scale(.93)}
+.empty{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:8px}
+.pause-row{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--bg);border-radius:var(--radius-sm);margin-bottom:6px;font-size:13px}
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:20px}
+.confirm-overlay.open{display:flex}
+.confirm-box{background:var(--card);border-radius:var(--radius);padding:22px;width:100%;max-width:320px}
+.confirm-title{font-size:16px;font-weight:600;margin-bottom:8px}
+.confirm-msg{font-size:14px;color:var(--text2);margin-bottom:20px;line-height:1.5}
+.confirm-btns{display:flex;gap:10px}
+.confirm-btns .btn{flex:1}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">ZeitPro</div>
+  <div id="topbar-title" style="font-size:15px;font-weight:500;color:var(--text2)">Dashboard</div>
+  <div id="timer-indicator" style="display:none;gap:6px;align-items:center;font-size:12px;color:var(--text2)">
+    <span id="ind-dot" class="pulse"></span>
+    <span id="ind-txt">läuft</span>
+  </div>
+</div>
+
+<div class="scroll-content" id="scroll-content">
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="metrics" id="dash-metrics"></div>
+    <div class="card">
+      <div class="card-title">Letzte Einträge</div>
+      <div id="dash-recent"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Projekte nach Aufwand</div>
+      <div id="dash-projects"></div>
+    </div>
+  </div>
+
+  <!-- TIMER -->
+  <div id="page-timer" class="page">
+    <div class="card">
+      <div class="timer-display" id="timer-display">00:00:00</div>
+      <div class="timer-sub" id="timer-sub">Bereit zum Starten</div>
+      <div class="timer-btns">
+        <button class="btn btn-primary" id="timer-btn" onclick="toggleTimer()">▶ Starten</button>
+        <button class="btn" id="pause-btn" onclick="togglePause()" style="display:none">☕ Pause</button>
+        <button class="btn" onclick="resetTimer()">↺ Reset</button>
+      </div>
+      <div class="form-group"><label>Projekt</label><select id="t-projekt"><option value="">Projekt wählen...</option></select></div>
+      <div class="form-group"><label>Beschreibung</label><textarea id="t-desc" placeholder="Was wird gemacht?"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Stundensatz (€)</label><input type="number" id="t-rate" value="85" inputmode="decimal"></div>
+        <div class="form-group"><label>Abrechnung</label><select id="t-billing"><option>Abrechenbar</option><option>Intern</option><option>Nicht abr.</option></select></div>
+      </div>
+      <div id="pause-section" style="display:none;margin-bottom:14px">
+        <div class="card-title">Pausen dieser Sitzung</div>
+        <div id="pause-list"></div>
+        <div style="font-size:12px;color:var(--text2);margin-top:6px">Gesamt Pause: <b id="total-pause">0 min</b> · Netto: <b id="net-hours">0.00 h</b></div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="saveTimerEntry()">✓ Eintrag speichern</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Manueller Eintrag</div>
+      <div class="form-row">
+        <div class="form-group"><label>Von</label><input type="time" id="m-von" value="09:00"></div>
+        <div class="form-group"><label>Bis</label><input type="time" id="m-bis" value="17:00"></div>
+      </div>
+      <div class="form-group">
+        <label>Pause (Minuten)</label>
+        <input type="number" id="m-pause" placeholder="z.B. 30" value="0" inputmode="numeric" min="0">
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Datum</label><input type="date" id="m-datum"></div>
+        <div class="form-group"><label>Projekt</label><select id="m-projekt"><option value="">Wählen...</option></select></div>
+      </div>
+      <div class="form-group"><label>Beschreibung</label><input type="text" id="m-desc" placeholder="Tätigkeit..."></div>
+      <button class="btn btn-primary btn-full" onclick="saveManual()">+ Hinzufügen</button>
+    </div>
+  </div>
+
+  <!-- EINTRÄGE -->
+  <div id="page-eintraege" class="page">
+    <div class="form-group" style="margin-bottom:12px"><input type="search" id="search" placeholder="Suchen..." oninput="renderEintraege()"></div>
+    <div id="eintraege-list"></div>
+  </div>
+
+  <!-- PROJEKTE -->
+  <div id="page-projekte" class="page">
+    <div id="projekte-list"></div>
+  </div>
+
+  <!-- RECHNUNGEN -->
+  <div id="page-rechnungen" class="page">
+    <div class="metrics" style="grid-template-columns:1fr 1fr 1fr" id="inv-metrics"></div>
+    <div id="rechnungen-list"></div>
+  </div>
+
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-tab active" onclick="showPage('dashboard',this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </button>
+  <button class="nav-tab" onclick="showPage('timer',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 12"/></svg>
+    Timer
+  </button>
+  <button class="nav-tab" onclick="showPage('eintraege',this)">
+    <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1" fill="currentColor"/><circle cx="3" cy="12" r="1" fill="currentColor"/><circle cx="3" cy="18" r="1" fill="currentColor"/></svg>
+    Einträge
+  </button>
+  <button class="nav-tab" onclick="showPage('projekte',this)">
+    <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h3l2 2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    Projekte
+  </button>
+  <button class="nav-tab" onclick="showPage('rechnungen',this)">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+    Rechnungen
+  </button>
+</nav>
+
+<button class="fab" id="fab-btn" onclick="openFab()">+</button>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-fab" onclick="closeModal('fab')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-full" style="justify-content:flex-start;gap:12px;padding:14px" onclick="closeModal('fab');openModal('eintrag')"><span style="font-size:20px">⏱</span> Zeiteintrag erfassen</button>
+      <button class="btn btn-full" style="justify-content:flex-start;gap:12px;padding:14px" onclick="closeModal('fab');openModal('projekt')"><span style="font-size:20px">📁</span> Neues Projekt</button>
+      <button class="btn btn-full" style="justify-content:flex-start;gap:12px;padding:14px" onclick="closeModal('fab');openModal('kunde')"><span style="font-size:20px">🏢</span> Neuer Kunde</button>
+      <button class="btn btn-full" style="justify-content:flex-start;gap:12px;padding:14px" onclick="closeModal('fab');openModal('rechnung')"><span style="font-size:20px">🧾</span> Rechnung erstellen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-eintrag" onclick="closeModalOutside(event,'eintrag')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Zeiteintrag</div>
+    <div class="form-group"><label>Projekt</label><select id="me-proj"><option value="">Wählen...</option></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Datum</label><input type="date" id="me-datum"></div>
+      <div class="form-group"><label>Stunden (netto)</label><input type="number" id="me-h" placeholder="2.5" step="0.25" inputmode="decimal"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Pause (Minuten)</label><input type="number" id="me-pause" placeholder="0" value="0" inputmode="numeric" min="0"></div>
+      <div class="form-group"><label>Satz (€/h)</label><input type="number" id="me-rate" value="85" inputmode="decimal"></div>
+    </div>
+    <div class="form-group"><label>Abrechnung</label><select id="me-billing"><option>Abrechenbar</option><option>Intern</option><option>Nicht abr.</option></select></div>
+    <div class="form-group"><label>Beschreibung</label><textarea id="me-desc" placeholder="Was wurde gemacht?"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('eintrag')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="saveModalEntry()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-projekt" onclick="closeModalOutside(event,'projekt')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Neues Projekt</div>
+    <div class="form-group"><label>Projektname</label><input type="text" id="p-name" placeholder="z.B. Website Relaunch"></div>
+    <div class="form-group"><label>Kunde</label><select id="p-kunde"><option value="">Wählen...</option></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Stundensatz (€)</label><input type="number" id="p-rate" placeholder="85" inputmode="decimal"></div>
+      <div class="form-group"><label>Budget (€)</label><input type="number" id="p-budget" placeholder="optional" inputmode="decimal"></div>
+    </div>
+    <div class="form-group"><label>Farbe</label>
+      <select id="p-farbe">
+        <option value="#1D9E75">🟢 Grün</option><option value="#185FA5">🔵 Blau</option>
+        <option value="#D85A30">🟠 Koralle</option><option value="#BA7517">🟡 Amber</option>
+        <option value="#D4537E">🩷 Pink</option><option value="#534AB7">🟣 Violett</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('projekt')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="saveProjekt()">Erstellen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-kunde" onclick="closeModalOutside(event,'kunde')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Neuer Kunde</div>
+    <div class="form-group"><label>Firmenname</label><input type="text" id="k-name" placeholder="Acme GmbH"></div>
+    <div class="form-group"><label>Ansprechpartner</label><input type="text" id="k-ap" placeholder="Max Müller"></div>
+    <div class="form-group"><label>E-Mail</label><input type="email" id="k-email" placeholder="info@firma.de" inputmode="email"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('kunde')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="saveKunde()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-rechnung" onclick="closeModalOutside(event,'rechnung')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Rechnung erstellen</div>
+    <div class="form-group"><label>Kunde</label><select id="r-kunde"><option value="">Wählen...</option></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Datum</label><input type="date" id="r-datum"></div>
+      <div class="form-group"><label>Fällig am</label><input type="date" id="r-faellig"></div>
+    </div>
+    <div id="r-preview" style="margin-top:4px;padding:12px;background:var(--bg);border-radius:var(--radius-sm);font-size:13px;color:var(--text2)"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('rechnung')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="saveRechnung()">Erstellen</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirm-title">Löschen?</div>
+    <div class="confirm-msg" id="confirm-msg"></div>
+    <div class="confirm-btns">
+      <button class="btn" onclick="confirmCancel()">Abbrechen</button>
+      <button class="btn" style="background:var(--danger);color:#fff;border-color:var(--danger)" onclick="confirmOk()">🗑 Löschen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORE='zeitpro_v3';
+function loadState(){
+  try{const s=localStorage.getItem(STORE);if(s)return JSON.parse(s);}catch(e){}
+  return{
+    kunden:[
+      {id:1,name:'Physio',ap:'',email:''},
+      {id:2,name:'Maxe',ap:'',email:''}
+    ],
+    projekte:[
+      {id:1,name:'001-25',kundeId:1,rate:22,budget:null,farbe:'#1D9E75',status:'Abgeschlossen'},
+      {id:2,name:'002-25',kundeId:2,rate:15,budget:null,farbe:'#185FA5',status:'Aktiv'}
+    ],
+    eintraege:[
+      {id:1,datum:'2025-06-23',projektId:1,desc:'Physio',stunden:2.5,pause:0,rate:22,billing:'Abrechenbar',rechnungId:'R-001-25'},
+      {id:2,datum:'2025-06-27',projektId:2,desc:'Maxe',stunden:2.5,pause:0,rate:15,billing:'Abrechenbar',rechnungId:'R-002-25'},
+      {id:3,datum:'2025-07-24',projektId:2,desc:'Maxe',stunden:4,pause:0,rate:15,billing:'Abrechenbar',rechnungId:'R-002-25'},
+      {id:4,datum:'2025-10-25',projektId:2,desc:'Maxe',stunden:5.75,pause:0,rate:15,billing:'Abrechenbar',rechnungId:'R-002-25'},
+      {id:5,datum:'2025-10-31',projektId:2,desc:'Maxe',stunden:2.5,pause:0,rate:15,billing:'Abrechenbar',rechnungId:'R-002-25'},
+      {id:6,datum:'2025-11-08',projektId:2,desc:'Maxe',stunden:5.5,pause:0,rate:15,billing:'Abrechenbar',rechnungId:'R-002-25'}
+    ],
+    rechnungen:[
+      {id:'R-001-25',kundeId:1,betrag:55,datum:'2025-06-23',faellig:'2025-06-30',status:'Bezahlt'},
+      {id:'R-002-25',kundeId:2,betrag:303.75,datum:'2025-11-08',faellig:'2025-11-22',status:'Bezahlt'}
+    ],
+    nextId:10,nextRId:3
+  };
+}
+let S=loadState();
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+
+// ── TIMER ─────────────────────────────────────────────────────────
+let timerSec=0,timerOn=false,pauseOn=false,timerInt=null;
+let pauseStart=null,pauseSec=0,sessionPauses=[];
+
+const today=()=>new Date().toISOString().split('T')[0];
+const pad=n=>String(n).padStart(2,'0');
+const fmtT=s=>`${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`;
+const fmtEur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+
+function tick(){
+  if(pauseOn){
+    pauseSec=Math.floor((Date.now()-pauseStart)/1000);
+  } else {
+    timerSec++;
+  }
+  document.getElementById('timer-display').textContent=fmtT(timerSec);
+  updateTimerSub();
+}
+
+function updateTimerSub(){
+  const totalPauseMin=sessionPauses.reduce((s,p)=>s+p.min,0)+(pauseOn?Math.round(pauseSec/60):0);
+  const sub=document.getElementById('timer-sub');
+  if(pauseOn){
+    sub.textContent=`☕ Pause: ${Math.floor(pauseSec/60)}m ${pauseSec%60}s`;
+    sub.style.color='var(--amber)';
+  } else if(totalPauseMin>0){
+    sub.textContent=`Netto: ${(timerSec/3600).toFixed(2)}h · Pause: ${totalPauseMin} min`;
+    sub.style.color='var(--text3)';
+  } else if(timerOn){
+    sub.textContent=`Läuft · ${(timerSec/3600).toFixed(2)}h`;
+    sub.style.color='var(--text3)';
+  }
+  const tp=document.getElementById('total-pause');
+  const nh=document.getElementById('net-hours');
+  if(tp) tp.textContent=totalPauseMin+' min';
+  if(nh) nh.textContent=(timerSec/3600).toFixed(2)+' h';
+  if(sessionPauses.length>0||pauseOn) document.getElementById('pause-section').style.display='';
+  renderPauseList();
+}
+
+function toggleTimer(){
+  if(pauseOn){alert('Bitte erst Pause beenden.');return;}
+  if(!timerOn){
+    timerOn=true;
+    timerInt=setInterval(tick,1000);
+    document.getElementById('timer-btn').textContent='⏹ Stopp';
+    document.getElementById('pause-btn').style.display='';
+    document.getElementById('timer-indicator').style.display='flex';
+    document.getElementById('ind-dot').className='pulse';
+    document.getElementById('ind-txt').textContent='läuft';
+    document.getElementById('timer-sub').textContent='Läuft · 0.00h';
+    document.getElementById('timer-sub').style.color='var(--text3)';
+  } else {
+    clearInterval(timerInt); timerOn=false;
+    document.getElementById('timer-btn').textContent='▶ Fortsetzen';
+    document.getElementById('pause-btn').style.display='none';
+    document.getElementById('timer-indicator').style.display='none';
+  }
+}
+
+function togglePause(){
+  if(!pauseOn){
+    pauseOn=true; pauseStart=Date.now(); pauseSec=0;
+    clearInterval(timerInt); timerOn=false;
+    timerInt=setInterval(tick,1000);
+    document.getElementById('pause-btn').textContent='▶ Weiter';
+    document.getElementById('ind-dot').className='pause-dot';
+    document.getElementById('ind-txt').textContent='Pause';
+    document.getElementById('timer-indicator').style.display='flex';
+  } else {
+    const min=Math.max(1,Math.round(pauseSec/60));
+    const s=new Date(pauseStart), e=new Date();
+    sessionPauses.push({start:`${pad(s.getHours())}:${pad(s.getMinutes())}`,end:`${pad(e.getHours())}:${pad(e.getMinutes())}`,min});
+    pauseOn=false; pauseSec=0; pauseStart=null;
+    clearInterval(timerInt); timerOn=true;
+    timerInt=setInterval(tick,1000);
+    document.getElementById('pause-btn').textContent='☕ Pause';
+    document.getElementById('ind-dot').className='pulse';
+    document.getElementById('ind-txt').textContent='läuft';
+  }
+}
+
+function renderPauseList(){
+  const el=document.getElementById('pause-list'); if(!el) return;
+  el.innerHTML=sessionPauses.map((p,i)=>`
+    <div class="pause-row">
+      <span>☕ ${p.start} – ${p.end}</span>
+      <span style="color:var(--text2)">${p.min} min</span>
+      <button onclick="delPause(${i})" style="border:none;background:none;color:var(--danger);cursor:pointer;font-size:16px;padding:0 4px">✕</button>
+    </div>`).join('');
+}
+function delPause(i){sessionPauses.splice(i,1);updateTimerSub();}
+
+function resetTimer(){
+  clearInterval(timerInt); timerOn=false; pauseOn=false;
+  timerSec=0; pauseSec=0; pauseStart=null; sessionPauses=[];
+  document.getElementById('timer-display').textContent='00:00:00';
+  document.getElementById('timer-sub').textContent='Bereit zum Starten';
+  document.getElementById('timer-sub').style.color='var(--text3)';
+  document.getElementById('timer-btn').textContent='▶ Starten';
+  document.getElementById('pause-btn').style.display='none';
+  document.getElementById('pause-btn').textContent='☕ Pause';
+  document.getElementById('timer-indicator').style.display='none';
+  document.getElementById('pause-section').style.display='none';
+}
+
+function saveTimerEntry(){
+  const pid=parseInt(document.getElementById('t-projekt').value);
+  if(!pid){alert('Bitte Projekt wählen');return;}
+  if(timerSec<5){alert('Bitte erst den Timer starten');return;}
+  const totalPauseMin=sessionPauses.reduce((s,p)=>s+p.min,0);
+  const stunden=parseFloat((timerSec/3600).toFixed(2));
+  S.eintraege.unshift({
+    id:S.nextId++,datum:today(),projektId:pid,
+    desc:document.getElementById('t-desc').value||'Kein Titel',
+    stunden,pause:totalPauseMin,
+    rate:parseFloat(document.getElementById('t-rate').value)||85,
+    billing:document.getElementById('t-billing').value,rechnungId:null
+  });
+  save(); resetTimer(); renderAll();
+  document.getElementById('t-desc').value='';
+  alert('✓ '+stunden.toFixed(2)+'h gespeichert'+(totalPauseMin>0?' ('+totalPauseMin+' min Pause)':''));
+}
+
+function saveManual(){
+  const pid=parseInt(document.getElementById('m-projekt').value);
+  const von=document.getElementById('m-von').value;
+  const bis=document.getElementById('m-bis').value;
+  const datum=document.getElementById('m-datum').value||today();
+  const pauseMin=parseInt(document.getElementById('m-pause').value)||0;
+  if(!pid||!von||!bis){alert('Bitte alle Felder ausfüllen');return;}
+  const [vh,vm]=von.split(':').map(Number);
+  const [bh,bm]=bis.split(':').map(Number);
+  const bruttoMin=bh*60+bm-(vh*60+vm);
+  if(bruttoMin<=0){alert('Endzeit muss nach Startzeit liegen');return;}
+  const nettoMin=bruttoMin-pauseMin;
+  if(nettoMin<=0){alert('Pause länger als Arbeitszeit');return;}
+  const stunden=parseFloat((nettoMin/60).toFixed(2));
+  const p=S.projekte.find(x=>x.id===pid);
+  S.eintraege.unshift({
+    id:S.nextId++,datum,projektId:pid,
+    desc:document.getElementById('m-desc').value||'Kein Titel',
+    stunden,pause:pauseMin,
+    rate:p?.rate||85,billing:'Abrechenbar',rechnungId:null
+  });
+  save(); renderAll();
+  document.getElementById('m-desc').value='';
+  document.getElementById('m-pause').value='0';
+}
+
+// ── CONFIRM ───────────────────────────────────────────────────────
+let _cb=null;
+function showConfirm(title,msg,cb){
+  document.getElementById('confirm-title').textContent=title;
+  document.getElementById('confirm-msg').textContent=msg;
+  _cb=cb;
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function confirmOk(){document.getElementById('confirm-overlay').classList.remove('open');if(_cb)_cb();_cb=null;}
+function confirmCancel(){document.getElementById('confirm-overlay').classList.remove('open');_cb=null;}
+
+// ── DELETE ────────────────────────────────────────────────────────
+function deleteEntry(id){
+  showConfirm('Eintrag löschen?','Dieser Zeiteintrag wird dauerhaft gelöscht.',()=>{
+    S.eintraege=S.eintraege.filter(e=>e.id!==id);save();renderAll();
+  });
+}
+function deleteProjekt(id){
+  const p=S.projekte.find(x=>x.id===id);
+  const n=S.eintraege.filter(e=>e.projektId===id).length;
+  showConfirm('Projekt löschen?',`"${p?.name}" wird gelöscht.${n>0?' Auch '+n+' Zeiteintrag/Einträge werden entfernt.':''}`,()=>{
+    S.eintraege=S.eintraege.filter(e=>e.projektId!==id);
+    S.projekte=S.projekte.filter(x=>x.id!==id);
+    save();renderAll();
+  });
+}
+function deleteKunde(id){
+  const k=S.kunden.find(x=>x.id===id);
+  const pids=S.projekte.filter(p=>p.kundeId===id).map(p=>p.id);
+  showConfirm('Kunde löschen?',`"${k?.name}" und ${pids.length} Projekt(e) werden gelöscht.`,()=>{
+    S.eintraege=S.eintraege.filter(e=>!pids.includes(e.projektId));
+    S.projekte=S.projekte.filter(p=>p.kundeId!==id);
+    S.kunden=S.kunden.filter(x=>x.id!==id);
+    save();renderAll();
+  });
+}
+function deleteRechnung(id){
+  showConfirm('Rechnung löschen?','Die Rechnung wird gelöscht. Zeiteinträge bleiben erhalten.',()=>{
+    S.eintraege.forEach(e=>{if(e.rechnungId===id)e.rechnungId=null;});
+    S.rechnungen=S.rechnungen.filter(r=>r.id!==id);
+    save();renderAll();
+  });
+}
+function markBezahlt(id){const r=S.rechnungen.find(r=>r.id===id);if(r){r.status='Bezahlt';save();renderAll();}}
+
+// ── MODALS ────────────────────────────────────────────────────────
+function openModal(name){
+  populateSelects();
+  if(name==='eintrag'){document.getElementById('me-datum').value=today();document.getElementById('me-rate').value=85;document.getElementById('me-pause').value=0;}
+  if(name==='rechnung'){
+    document.getElementById('r-datum').value=today();
+    const f=new Date();f.setDate(f.getDate()+14);
+    document.getElementById('r-faellig').value=f.toISOString().split('T')[0];
+    updateRPreview();
+  }
+  document.getElementById('modal-'+name).classList.add('open');
+  document.getElementById('scroll-content').style.overflow='hidden';
+}
+function closeModal(name){document.getElementById('modal-'+name).classList.remove('open');document.getElementById('scroll-content').style.overflow='';}
+function closeModalOutside(e,name){if(e.target===e.currentTarget)closeModal(name);}
+function openFab(){populateSelects();openModal('fab');}
+
+function populateSelects(){
+  ['t-projekt','m-projekt','me-proj'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.innerHTML='<option value="">Wählen...</option>'+S.projekte.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  });
+  ['p-kunde','r-kunde'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.innerHTML='<option value="">Wählen...</option>'+S.kunden.map(k=>`<option value="${k.id}">${k.name}</option>`).join('');
+  });
+}
+
+function saveModalEntry(){
+  const pid=parseInt(document.getElementById('me-proj').value);
+  const stunden=parseFloat(document.getElementById('me-h').value);
+  if(!pid||!stunden){alert('Bitte Projekt und Stunden angeben');return;}
+  S.eintraege.unshift({
+    id:S.nextId++,datum:document.getElementById('me-datum').value||today(),
+    projektId:pid,desc:document.getElementById('me-desc').value||'Kein Titel',
+    stunden,pause:parseInt(document.getElementById('me-pause').value)||0,
+    rate:parseFloat(document.getElementById('me-rate').value)||85,
+    billing:document.getElementById('me-billing').value,rechnungId:null
+  });
+  save();closeModal('eintrag');renderAll();
+  document.getElementById('me-desc').value='';document.getElementById('me-h').value='';document.getElementById('me-pause').value=0;
+}
+
+function saveProjekt(){
+  const name=document.getElementById('p-name').value.trim();
+  const kid=parseInt(document.getElementById('p-kunde').value);
+  if(!name||!kid){alert('Bitte Name und Kunde angeben');return;}
+  S.projekte.push({id:S.nextId++,name,kundeId:kid,rate:parseFloat(document.getElementById('p-rate').value)||85,budget:parseFloat(document.getElementById('p-budget').value)||null,farbe:document.getElementById('p-farbe').value,status:'Aktiv'});
+  save();closeModal('projekt');renderAll();
+  document.getElementById('p-name').value='';
+}
+
+function saveKunde(){
+  const name=document.getElementById('k-name').value.trim();
+  if(!name){alert('Bitte Namen angeben');return;}
+  S.kunden.push({id:S.nextId++,name,ap:document.getElementById('k-ap').value,email:document.getElementById('k-email').value});
+  save();closeModal('kunde');renderAll();
+  ['k-name','k-ap','k-email'].forEach(id=>document.getElementById(id).value='');
+}
+
+function updateRPreview(){
+  const eintr=S.eintraege.filter(e=>!e.rechnungId&&e.billing==='Abrechenbar');
+  const b=eintr.reduce((s,e)=>s+e.stunden*e.rate,0);
+  const el=document.getElementById('r-preview');
+  if(el)el.textContent=`${eintr.length} Einträge · ${eintr.reduce((s,e)=>s+e.stunden,0).toFixed(1)} h · ${fmtEur(b)} (netto)`;
+}
+document.getElementById('r-kunde').addEventListener('change',updateRPreview);
+
+function saveRechnung(){
+  const kid=parseInt(document.getElementById('r-kunde').value);
+  if(!kid){alert('Bitte Kunde wählen');return;}
+  const eintr=S.eintraege.filter(e=>!e.rechnungId&&e.billing==='Abrechenbar');
+  const betrag=parseFloat(eintr.reduce((s,e)=>s+e.stunden*e.rate,0).toFixed(2));
+  const rId='R-2025-'+String(S.nextRId++).padStart(2,'0');
+  S.rechnungen.unshift({id:rId,kundeId:kid,betrag,datum:document.getElementById('r-datum').value||today(),faellig:document.getElementById('r-faellig').value,status:'Offen'});
+  eintr.forEach(e=>e.rechnungId=rId);
+  save();closeModal('rechnung');renderAll();
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────
+const pageTitles={dashboard:'Dashboard',timer:'Zeiterfassung',eintraege:'Einträge',projekte:'Projekte',rechnungen:'Rechnungen'};
+function showPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('topbar-title').textContent=pageTitles[name]||'';
+  document.getElementById('scroll-content').scrollTop=0;
+  document.getElementById('fab-btn').style.display=name==='timer'?'none':'flex';
+  renderAll();
+}
+
+// ── RENDER ────────────────────────────────────────────────────────
+const gP=id=>S.projekte.find(p=>p.id===id);
+const gK=id=>S.kunden.find(k=>k.id===id);
+
+function renderDashboard(){
+  const tm=today().slice(0,7);
+  const mon=S.eintraege.filter(e=>e.datum.startsWith(tm));
+  const mH=mon.reduce((s,e)=>s+e.stunden,0);
+  const mE=mon.reduce((s,e)=>s+e.stunden*e.rate,0);
+  const offen=S.rechnungen.filter(r=>r.status!=='Bezahlt').reduce((s,r)=>s+r.betrag,0);
+  const now=new Date(),wMon=new Date(now);
+  wMon.setDate(now.getDate()-((now.getDay()||7)-1));
+  const wH=S.eintraege.filter(e=>new Date(e.datum)>=wMon).reduce((s,e)=>s+e.stunden,0);
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Diese Woche</div><div class="metric-value">${wH.toFixed(1)} h</div><div class="metric-sub">Ziel: 40 h</div><div class="progress"><div class="progress-fill" style="width:${Math.min(100,wH/40*100).toFixed(0)}%"></div></div></div>
+    <div class="metric"><div class="metric-label">Dieser Monat</div><div class="metric-value">${mH.toFixed(0)} h</div><div class="metric-sub" style="color:var(--green);font-weight:600">${fmtEur(mE)}</div></div>
+    <div class="metric"><div class="metric-label">Offen</div><div class="metric-value" style="color:var(--amber)">${fmtEur(offen)}</div></div>
+    <div class="metric"><div class="metric-label">Projekte</div><div class="metric-value">${S.projekte.filter(p=>p.status==='Aktiv').length}</div><div class="metric-sub">Aktiv</div></div>`;
+  document.getElementById('dash-recent').innerHTML=S.eintraege.slice(0,5).map(e=>{
+    const p=gP(e.projektId);
+    return `<div class="list-item">
+      <div class="dot" style="background:${p?.farbe||'#888'}"></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.desc}</div>
+        <div style="font-size:12px;color:var(--text2)">${p?.name||'—'} · ${e.datum.slice(5)}${e.pause>0?' · ☕'+e.pause+'min':''}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-size:14px;font-weight:600">${fmtEur(e.stunden*e.rate)}</div>
+        <div style="font-size:12px;color:var(--text2)">${e.stunden}h</div>
+      </div>
+    </div>`;
+  }).join('')||'<div class="empty"><div class="empty-icon">⏱</div>Noch keine Einträge</div>';
+  const byP={};
+  S.eintraege.forEach(e=>{byP[e.projektId]=(byP[e.projektId]||0)+e.stunden;});
+  const maxH=Math.max(...Object.values(byP),0.1);
+  document.getElementById('dash-projects').innerHTML=Object.entries(byP).map(([pid,h])=>{
+    const p=gP(parseInt(pid));
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p?.farbe||'#888'};margin-right:6px"></span>${p?.name||'—'}</span>
+        <span style="color:var(--text2)">${h.toFixed(1)}h</span>
+      </div>
+      <div class="progress"><div class="progress-fill" style="width:${(h/maxH*100).toFixed(0)}%;background:${p?.farbe||'var(--green)'}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderEintraege(){
+  const q=(document.getElementById('search')?.value||'').toLowerCase();
+  const list=S.eintraege.filter(e=>!q||e.desc.toLowerCase().includes(q)||(gP(e.projektId)?.name||'').toLowerCase().includes(q));
+  const el=document.getElementById('eintraege-list');
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">📋</div>Keine Einträge</div>';return;}
+  el.innerHTML=list.map(e=>{
+    const p=gP(e.projektId);
+    const rB=e.rechnungId?`<span class="badge badge-blue">${e.rechnungId}</span>`:`<span class="badge badge-amber">Offen</span>`;
+    const pTag=e.pause>0?`<span style="font-size:11px;color:var(--text3)">☕ ${e.pause} min Pause</span>`:'';
+    return `<div class="card" style="padding:12px;margin-bottom:8px">
+      <div style="display:flex;align-items:flex-start;gap:8px">
+        <div class="dot" style="background:${p?.farbe||'#888'};margin-top:3px"></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.desc}</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px">${p?.name||'—'} · ${e.datum}</div>
+          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${rB}${pTag}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-weight:700;font-size:15px">${fmtEur(e.stunden*e.rate)}</div>
+          <div style="font-size:12px;color:var(--text2)">${e.stunden}h · ${e.rate}€/h</div>
+          <button class="del-btn" onclick="deleteEntry(${e.id})" style="margin-top:8px">🗑 Löschen</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderProjekte(){
+  const el=document.getElementById('projekte-list');
+  if(!S.projekte.length){el.innerHTML='<div class="empty"><div class="empty-icon">📁</div>Keine Projekte<br><small style="font-size:13px">Über + unten rechts erstellen</small></div>';return;}
+  el.innerHTML=S.projekte.map(p=>{
+    const k=gK(p.kundeId);
+    const h=S.eintraege.filter(e=>e.projektId===p.id).reduce((s,e)=>s+e.stunden,0);
+    const u=S.eintraege.filter(e=>e.projektId===p.id).reduce((s,e)=>s+e.stunden*e.rate,0);
+    const pct=p.budget?Math.min(100,u/p.budget*100):null;
+    return `<div class="card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <div style="width:12px;height:12px;border-radius:50%;background:${p.farbe};flex-shrink:0"></div>
+          <div style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+          <span class="badge ${p.status==='Aktiv'?'badge-green':p.status==='Pausiert'?'badge-amber':'badge-gray'}">${p.status}</span>
+          <button class="del-btn" onclick="deleteProjekt(${p.id})">🗑</button>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px">${k?.name||'—'} · ${p.rate}€/h</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px">
+        <span style="color:var(--text2)">${h.toFixed(1)} h</span>
+        <span style="font-weight:600">${fmtEur(u)}</span>
+      </div>
+      ${pct!==null?`<div class="progress" style="margin-top:8px"><div class="progress-fill" style="width:${pct.toFixed(0)}%;background:${pct>90?'var(--danger)':p.farbe}"></div></div><div style="font-size:11px;color:var(--text3);margin-top:3px">Budget: ${fmtEur(u)} / ${fmtEur(p.budget)}</div>`:''}
+      ${k?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:var(--text3)">Kunde: ${k.name}</span>
+        <button class="del-btn" onclick="deleteKunde(${k.id})" style="font-size:11px">Kunde löschen</button>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderRechnungen(){
+  const offen=S.rechnungen.filter(r=>r.status==='Offen').reduce((s,r)=>s+r.betrag,0);
+  const bezahlt=S.rechnungen.filter(r=>r.status==='Bezahlt').reduce((s,r)=>s+r.betrag,0);
+  const uebf=S.rechnungen.filter(r=>r.status==='Überfällig').reduce((s,r)=>s+r.betrag,0);
+  document.getElementById('inv-metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Offen</div><div class="metric-value" style="font-size:17px">${fmtEur(offen)}</div></div>
+    <div class="metric"><div class="metric-label">Bezahlt</div><div class="metric-value" style="font-size:17px;color:var(--green)">${fmtEur(bezahlt)}</div></div>
+    <div class="metric"><div class="metric-label">Überfällig</div><div class="metric-value" style="font-size:17px;color:var(--danger)">${fmtEur(uebf)}</div></div>`;
+  const el=document.getElementById('rechnungen-list');
+  if(!S.rechnungen.length){el.innerHTML='<div class="empty"><div class="empty-icon">🧾</div>Keine Rechnungen</div>';return;}
+  el.innerHTML=S.rechnungen.map(r=>{
+    const k=gK(r.kundeId);
+    const sc={Offen:'badge-amber',Bezahlt:'badge-green','Überfällig':'badge-red'};
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-weight:600;font-size:15px;color:var(--blue)">${r.id}</div>
+          <div style="font-size:13px;color:var(--text2);margin-top:2px">${k?.name||'—'}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">Fällig: ${r.faellig}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:700;font-size:17px">${fmtEur(r.betrag)}</div>
+          <div style="margin-top:4px"><span class="badge ${sc[r.status]||'badge-gray'}">${r.status}</span></div>
+          <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap">
+            ${r.status!=='Bezahlt'?`<button onclick="markBezahlt('${r.id}')" style="padding:5px 12px;border-radius:99px;border:1.5px solid var(--green);background:none;color:var(--green);font-size:12px;cursor:pointer;font-weight:500;font-family:inherit">✓ Bezahlt</button>`:''}
+            <button class="del-btn" onclick="deleteRechnung('${r.id}')">🗑</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAll(){renderDashboard();renderEintraege();renderProjekte();renderRechnungen();}
+
+// ── INIT ──────────────────────────────────────────────────────────
+document.getElementById('m-datum').value=today();
+populateSelects();
+renderAll();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
